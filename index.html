@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Capacitación — Flor de Azalea</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div id="screen-loading" class="screen">
+  <div class="marca">
+    <p class="marca__titulo">Flor de Azalea</p>
+    <p class="marca__subtitulo">Capacitación de personal</p>
+  </div>
+  <div class="tarjeta">Cargando…</div>
+</div>
+
+<div id="screen-config" class="screen hidden">
+  <div class="marca">
+    <p class="marca__titulo">Flor de Azalea</p>
+    <p class="marca__subtitulo">Capacitación de personal</p>
+  </div>
+  <div class="tarjeta">
+    <h2>Configuración inicial</h2>
+    <p class="ayuda">Pega aquí la URL del backend (Google Apps Script Web App). Solo se pide una vez por dispositivo.</p>
+    <label for="input-backend-url">URL del backend</label>
+    <input type="url" id="input-backend-url" placeholder="https://script.google.com/macros/s/XXXXX/exec">
+    <div id="config-error" class="aviso aviso-error hidden"></div>
+    <button class="btn btn-primario" id="btn-guardar-url">Guardar y continuar</button>
+  </div>
+</div>
+
+<div id="screen-login" class="screen hidden">
+  <div class="marca">
+    <p class="marca__titulo">Flor de Azalea</p>
+    <p class="marca__subtitulo">Capacitación de personal</p>
+  </div>
+  <div class="tarjeta">
+    <h2>Bienvenido(a)</h2>
+    <label for="input-nombre">Tu nombre completo</label>
+    <input type="text" id="input-nombre" placeholder="Ej. María López">
+
+    <label>¿Cuál es tu puesto?</label>
+    <div class="roles-grid" id="roles-grid">
+      <button type="button" class="rol-btn" data-rol="SUPERVISION">Supervisión</button>
+      <button type="button" class="rol-btn" data-rol="COCINERA">Cocinera</button>
+      <button type="button" class="rol-btn" data-rol="AUX_COCINA">Aux. Cocina</button>
+      <button type="button" class="rol-btn" data-rol="AUX_BEBIDAS">Aux. Bebidas</button>
+      <button type="button" class="rol-btn" data-rol="CAJERO">Cajero(a)</button>
+      <button type="button" class="rol-btn" data-rol="TORTERA">Tortera</button>
+      <button type="button" class="rol-btn" data-rol="AUX_SERVICIO">Aux. Servicio</button>
+    </div>
+    <div id="login-error" class="aviso aviso-error hidden"></div>
+    <button class="btn btn-primario" id="btn-empezar" disabled>Empezar capacitación</button>
+  </div>
+</div>
+
+<div id="screen-course" class="screen hidden">
+  <header class="progress-header">
+    <div class="marca" style="margin-bottom:10px;">
+      <p class="marca__titulo" style="font-size:1.1rem;">Flor de Azalea</p>
+    </div>
+    <div class="progress-bar"><div class="progress-bar__fill" id="progress-fill"></div></div>
+    <div class="progress-text" id="progress-text"></div>
+  </header>
+  <main id="lesson-container" class="tarjeta"></main>
+</div>
+
+<div id="screen-done" class="screen hidden">
+  <div class="final">
+    <div class="final__icono">🎉</div>
+    <h1>¡Capacitación completada!</h1>
+    <p class="ayuda">Gracias por completar tu capacitación. Tu supervisor(a) ya puede ver tu avance.</p>
+  </div>
+</div>
+
+<footer class="creditos">Lonchería Flor de Azalea</footer>
+
+<script src="https://www.youtube.com/iframe_api"></script>
+<script src="app.js"></script>
+</body>
+</html>
