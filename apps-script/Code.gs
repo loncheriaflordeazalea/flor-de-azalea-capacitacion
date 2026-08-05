@@ -31,7 +31,29 @@ var LECCIONES_SEED = [
 ];
 
 var QUIZ_SEED = [
-  ['Q1', 'L7', '¿Cuál es el primer paso al llegar a tu turno?', 'Lavarte las manos y ponerte el uniforme', 'Revisar tu celular', 'Sentarte a esperar indicaciones', 'Servirte de comer', 'A']
+  ['Q1', 'L7', '¿Cuál es el primer paso al llegar a tu turno?', 'Lavarte las manos y ponerte el uniforme', 'Revisar tu celular', 'Sentarte a esperar indicaciones', 'Servirte de comer', 'A'],
+  ['Q2', 'L1', '¿Cuándo es obligatorio lavarse las manos?', 'Antes de tocar alimentos y tras ensuciarse', 'Solo al llegar', 'Solo antes de salir', 'No es obligatorio', 'A'],
+  ['Q3', 'L1', '¿Qué significa PEPS en el manejo de inventario?', 'Primero en entrar, primero en salir', 'Pesado extra por semana', 'Producto especial por semana', 'Ninguna de las anteriores', 'A'],
+  ['Q4', 'L2', '¿En qué año abrió Flor de Azalea?', '1997', '2005', '2011', '2024', 'A'],
+  ['Q5', 'L2', 'Los 4 pilares de la filosofía de la empresa son:', 'Responsabilidad, amabilidad, actitud positiva y calidad', 'Rapidez, precio, publicidad y horario', 'Uniforme, caja, cocina y limpieza', 'Ninguna de las anteriores', 'A'],
+  ['Q6', 'L3', '¿Quién da el visto bueno al sabor y controla el inventario en cocina?', 'La cocinera', 'El auxiliar de bebidas', 'El cajero', 'La tortera', 'A'],
+  ['Q7', 'L3', 'Las correcciones al personal se hacen…', 'Siempre en privado', 'Delante del cliente', 'Por el grupo de WhatsApp', 'Nunca', 'A'],
+  ['Q8', 'L4_SUP', '¿Cuándo debe estar listo el supervisor, con uniforme, para pasar lista?', '10 minutos antes de las 7 am', 'A las 8 am', 'A las 6 pm', 'No hay hora fija', 'A'],
+  ['Q9', 'L4_SUP', 'Si falta mercancía, ¿qué debe revisar primero el supervisor?', 'Las cámaras de seguridad', 'Cerrar el local', 'Nada, se ignora', 'Despedir a alguien', 'A'],
+  ['Q10', 'L4_COC', '¿Cuánto debe hervir la tinga para los chiles rellenos?', '25 minutos', '5 minutos', '1 hora', 'No se hierve', 'A'],
+  ['Q11', 'L4_COC', 'Los martes, ¿cuántos chiles rellenos se preparan?', '50', '10', '100', '5', 'A'],
+  ['Q12', 'L4_AUXCOC', '¿Cuántas teleras debe limpiar y cortar el auxiliar cada día?', '150', '20', '50', '300', 'A'],
+  ['Q13', 'L4_AUXCOC', 'Para desinfectar el cilantro se usa…', 'Dos gotas de cloro por litro de agua', 'Vinagre puro', 'Solo agua', 'Jabón', 'A'],
+  ['Q14', 'L4_BEB', '¿Cuántos litros de agua lleva la base de un vitrolero?', 'Entre 16 y 18 L', '5 L', '30 L', '1 L', 'A'],
+  ['Q15', 'L4_BEB', 'En temporada de calor, ¿cuánto hielo se agrega por vitrolero?', 'Dos bolsas de 1 kg', 'Ninguno', 'Media bolsa', 'Cinco bolsas', 'A'],
+  ['Q16', 'L4_CAJ', 'En clave de cocina, ¿qué significa "AF"?', 'Agua fresca', 'Aguacate frito', 'Almuerzo familiar', 'Área fría', 'A'],
+  ['Q17', 'L4_CAJ', 'Si un pedido es para llevar, ¿cuándo se cobra?', 'Por adelantado', 'Al final', 'Nunca', 'Al día siguiente', 'A'],
+  ['Q18', 'L4_TOR', '¿En cuántas partes se corta cada limón?', 'Cuatro', 'Dos', 'Ocho', 'No se corta', 'A'],
+  ['Q19', 'L4_TOR', '¿Qué envoltura se usa para mantener el calor de los tacos?', 'Papel aluminio', 'Servitoalla', 'Bolsa de tela', 'Nada', 'A'],
+  ['Q20', 'L4_SERV', '¿Cuál es la prioridad número uno en horas pico?', 'Atender el área de consumo', 'Limpiar la cocina', 'Hacer inventario', 'Contestar el teléfono', 'A'],
+  ['Q21', 'L4_SERV', 'Los martes y jueves, ¿qué preparación extra hay en cocina?', '50 chiles adicionales', 'Doble de tortillas', 'Nada distinto', 'Cerrar temprano', 'A'],
+  ['Q22', 'L5', 'Ante una queja, la regla de oro dice que nunca se debe…', 'Discutir con el cliente', 'Anotar la queja', 'Disculparse', 'Escuchar', 'A'],
+  ['Q23', 'L5', 'En vez de decir "no" a un cliente, hay que…', 'Buscar una solución', 'Ignorarlo', 'Llamar al gerente', 'Cerrar la caja', 'A']
 ];
 
 function ensureSetup_() {

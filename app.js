@@ -6,16 +6,6 @@
   var LS_ROL = 'fda_rol';
   var LS_COMPLETADAS = 'fda_completadas';
 
-  var ROL_LABELS = {
-    SUPERVISION: 'Supervisión',
-    COCINERA: 'Cocinera',
-    AUX_COCINA: 'Aux. Cocina',
-    AUX_BEBIDAS: 'Aux. Bebidas',
-    CAJERO: 'Cajero(a)',
-    TORTERA: 'Tortera',
-    AUX_SERVICIO: 'Aux. Servicio'
-  };
-
   var state = {
     backendUrl: null,
     nombre: null,
@@ -25,11 +15,11 @@
     secuencia: [],
     completadas: [],
     ytApiReady: false,
-    ytPlayer: null,
+    players: {},
     quizRespuestas: {}
   };
 
-  var screens = ['loading', 'config', 'login', 'course', 'done'];
+  var screens = ['loading', 'config', 'login', 'course', 'browse', 'done'];
 
   function showScreen(name) {
     screens.forEach(function (s) {
@@ -105,17 +95,27 @@
       state.rol = rolSeleccionado;
       cargarCurso();
     });
+
+    document.getElementById('btn-modo-libre').addEventListener('click', function () {
+      abrirModoLibre();
+    });
   }
 
-  // ---------- Carga de datos y secuencia ----------
+  // ---------- Carga de datos ----------
 
-  function cargarCurso() {
-    showScreen('loading');
-    fetch(state.backendUrl)
+  function fetchDatosCurso() {
+    return fetch(state.backendUrl)
       .then(function (res) { return res.json(); })
       .then(function (data) {
         state.lecciones = data.lecciones || [];
         state.quiz = data.quiz || [];
+      });
+  }
+
+  function cargarCurso() {
+    showScreen('loading');
+    fetchDatosCurso()
+      .then(function () {
         state.secuencia = computeSecuencia(state.lecciones, state.rol);
         state.completadas = getCompletadas();
         renderCurso();
@@ -136,6 +136,10 @@
     } else {
       filtradas = lecciones.filter(function (l) { return !l.rol || l.rol === rol; });
     }
+    // Las lecciones de video sin youtube_id todavía no tienen contenido: se
+    // omiten de la secuencia (en vez de bloquear el avance) hasta que se
+    // llene esa columna en el Sheet.
+    filtradas = filtradas.filter(function (l) { return l.tipo !== 'video' || !!l.youtube_id; });
     filtradas.sort(function (a, b) { return Number(a.orden) - Number(b.orden); });
     return filtradas;
   }
@@ -169,7 +173,10 @@
     container.appendChild(titulo);
 
     if (leccion.tipo === 'quiz') {
-      renderQuiz(leccion, container);
+      var preguntas = state.quiz.filter(function (q) { return q.lesson_id === leccion.id; });
+      renderQuizPreguntas(preguntas, container, function (pct) {
+        marcarCompletada(leccion.id, pct);
+      });
     } else {
       renderVideo(leccion, container);
     }
@@ -212,39 +219,56 @@
   // ---------- Video ----------
 
   function renderVideo(leccion, container) {
-    var wrap = document.createElement('div');
-    wrap.className = 'video-wrap';
-
     if (!leccion.youtube_id) {
+      var wrap = document.createElement('div');
+      wrap.className = 'video-wrap';
       wrap.innerHTML = '<div class="video-placeholder">Este video estará disponible próximamente.</div>';
       container.appendChild(wrap);
-      var aviso = document.createElement('div');
-      aviso.className = 'aviso aviso-info';
-      aviso.textContent = 'Avísale a tu supervisor(a) para continuar más tarde con esta lección.';
-      container.appendChild(aviso);
       return;
     }
 
+    var preguntas = state.quiz.filter(function (q) { return q.lesson_id === leccion.id; });
+
+    var wrap2 = document.createElement('div');
+    wrap2.className = 'video-wrap';
     var playerDiv = document.createElement('div');
     playerDiv.id = 'yt-player';
-    wrap.appendChild(playerDiv);
-    container.appendChild(wrap);
-
-    var btn = document.createElement('button');
-    btn.className = 'btn btn-primario';
-    btn.textContent = 'Siguiente';
-    btn.disabled = true;
-    btn.addEventListener('click', function () {
-      marcarCompletada(leccion.id);
-    });
-    container.appendChild(btn);
+    wrap2.appendChild(playerDiv);
+    container.appendChild(wrap2);
 
     var aviso = document.createElement('div');
     aviso.className = 'aviso aviso-info';
     aviso.textContent = 'Debes terminar el video para continuar.';
     container.appendChild(aviso);
 
-    crearReproductor(leccion.youtube_id, btn);
+    var quizContainer = document.createElement('div');
+    quizContainer.className = 'hidden';
+    container.appendChild(quizContainer);
+
+    var btn = document.createElement('button');
+    btn.className = 'btn btn-primario';
+    btn.textContent = 'Siguiente';
+    btn.disabled = true;
+    container.appendChild(btn);
+
+    if (preguntas.length === 0) {
+      btn.addEventListener('click', function () { marcarCompletada(leccion.id); });
+    } else {
+      btn.classList.add('hidden');
+    }
+
+    crearReproductor('yt-player', leccion.youtube_id, function onEnded() {
+      if (preguntas.length > 0) {
+        aviso.textContent = 'Responde estas preguntas para continuar.';
+        quizContainer.classList.remove('hidden');
+        renderQuizPreguntas(preguntas, quizContainer, function (pct) {
+          marcarCompletada(leccion.id, pct);
+        });
+      } else {
+        aviso.classList.add('hidden');
+        btn.disabled = false;
+      }
+    });
   }
 
   var ytQueue = [];
@@ -255,18 +279,18 @@
     ytQueue = [];
   };
 
-  function crearReproductor(videoId, btnSiguiente) {
+  function crearReproductor(divId, videoId, onEnded) {
     var crear = function () {
-      if (state.ytPlayer && state.ytPlayer.destroy) {
-        state.ytPlayer.destroy();
+      if (state.players[divId] && state.players[divId].destroy) {
+        state.players[divId].destroy();
       }
-      state.ytPlayer = new YT.Player('yt-player', {
+      state.players[divId] = new YT.Player(divId, {
         videoId: videoId,
         playerVars: { rel: 0 },
         events: {
           onStateChange: function (e) {
-            if (e.data === YT.PlayerState.ENDED) {
-              btnSiguiente.disabled = false;
+            if (e.data === YT.PlayerState.ENDED && onEnded) {
+              onEnded();
             }
           }
         }
@@ -279,12 +303,10 @@
     }
   }
 
-  // ---------- Quiz ----------
+  // ---------- Quiz (reutilizable: lección tipo "quiz" o mini-quiz tras un video) ----------
 
-  function renderQuiz(leccion, container) {
-    var preguntas = state.quiz.filter(function (q) { return q.lesson_id === leccion.id; });
-    state.quizRespuestas = {};
-
+  function renderQuizPreguntas(preguntas, container, onSuccess) {
+    var respuestas = {};
     var form = document.createElement('div');
 
     preguntas.forEach(function (q, idx) {
@@ -299,15 +321,15 @@
       ['a', 'b', 'c', 'd'].forEach(function (letra) {
         var valor = q['opcion_' + letra];
         if (!valor) return;
-        var opcionId = 'q' + idx + '_' + letra;
+        var opcionId = 'q' + idx + '_' + letra + '_' + Math.random().toString(36).slice(2, 7);
         var label = document.createElement('label');
         label.className = 'opcion';
         label.setAttribute('for', opcionId);
         label.innerHTML =
-          '<input type="radio" id="' + opcionId + '" name="q' + idx + '" value="' + letra.toUpperCase() + '"> ' +
+          '<input type="radio" id="' + opcionId + '" name="preg' + idx + '_' + container.children.length + '" value="' + letra.toUpperCase() + '"> ' +
           '<span>' + valor + '</span>';
         label.querySelector('input').addEventListener('change', function () {
-          state.quizRespuestas[idx] = letra.toUpperCase();
+          respuestas[idx] = letra.toUpperCase();
         });
         bloque.appendChild(label);
       });
@@ -318,7 +340,6 @@
     container.appendChild(form);
 
     var resultadoDiv = document.createElement('div');
-    resultadoDiv.id = 'quiz-resultado';
     container.appendChild(resultadoDiv);
 
     var btnComprobar = document.createElement('button');
@@ -333,16 +354,16 @@
     container.appendChild(btnSiguiente);
 
     btnComprobar.addEventListener('click', function () {
-      if (Object.keys(state.quizRespuestas).length < preguntas.length) {
+      if (Object.keys(respuestas).length < preguntas.length) {
         resultadoDiv.className = 'aviso aviso-error';
         resultadoDiv.textContent = 'Responde todas las preguntas antes de comprobar.';
         return;
       }
       var correctas = 0;
       preguntas.forEach(function (q, idx) {
-        var esCorrecta = state.quizRespuestas[idx] === String(q.correcta).toUpperCase();
+        var esCorrecta = respuestas[idx] === String(q.correcta).toUpperCase();
         if (esCorrecta) correctas++;
-        var opciones = form.querySelectorAll('input[name="q' + idx + '"]');
+        var opciones = form.querySelectorAll('input[name^="preg' + idx + '_"]');
         opciones.forEach(function (input) {
           var label = input.closest('.opcion');
           label.classList.remove('correcta-marcada', 'incorrecta-marcada');
@@ -359,15 +380,93 @@
         btnSiguiente.disabled = false;
       } else {
         resultadoDiv.className = 'aviso aviso-error';
-        resultadoDiv.textContent = 'Tienes ' + (preguntas.length - correctas) + ' respuesta(s) incorrecta(s) (marcadas en rojo). Corrígelas e inténtalo de nuevo.';
+        resultadoDiv.textContent = 'Tienes ' + (preguntas.length - correctas) + ' respuesta(s) incorrecta(s) (en rojo). Corrígelas e inténtalo de nuevo.';
         btnSiguiente.disabled = true;
       }
       btnSiguiente.dataset.resultado = pct;
     });
 
     btnSiguiente.addEventListener('click', function () {
-      marcarCompletada(leccion.id, btnSiguiente.dataset.resultado + '%');
+      onSuccess(btnSiguiente.dataset.resultado + '%');
     });
+  }
+
+  // ---------- Modo libre: ver un video suelto sin hacer todo el curso ----------
+
+  function abrirModoLibre() {
+    showScreen('browse');
+    var content = document.getElementById('browse-content');
+    content.innerHTML = 'Cargando…';
+
+    var listo = function () {
+      renderBrowseLista();
+    };
+
+    if (state.lecciones.length) {
+      listo();
+    } else {
+      fetchDatosCurso().then(listo).catch(function () {
+        content.innerHTML = '<div class="aviso aviso-error">No se pudo conectar con el backend.</div>';
+      });
+    }
+  }
+
+  function renderBrowseLista() {
+    var content = document.getElementById('browse-content');
+    content.innerHTML = '';
+
+    var titulo = document.createElement('h2');
+    titulo.textContent = 'Elige un video';
+    content.appendChild(titulo);
+
+    var disponibles = state.lecciones
+      .filter(function (l) { return l.tipo === 'video' && l.youtube_id; })
+      .sort(function (a, b) { return Number(a.orden) - Number(b.orden); });
+
+    if (!disponibles.length) {
+      var vacio = document.createElement('div');
+      vacio.className = 'aviso aviso-info';
+      vacio.textContent = 'Todavía no hay videos disponibles.';
+      content.appendChild(vacio);
+      return;
+    }
+
+    disponibles.forEach(function (l) {
+      var item = document.createElement('button');
+      item.type = 'button';
+      item.className = 'btn btn-secundario';
+      item.style.textAlign = 'left';
+      item.textContent = l.titulo + (l.rol ? ' (' + l.rol + ')' : '');
+      item.addEventListener('click', function () {
+        renderBrowseVideo(l);
+      });
+      content.appendChild(item);
+    });
+  }
+
+  function renderBrowseVideo(leccion) {
+    var content = document.getElementById('browse-content');
+    content.innerHTML = '';
+
+    var titulo = document.createElement('div');
+    titulo.className = 'leccion-titulo';
+    titulo.textContent = leccion.titulo;
+    content.appendChild(titulo);
+
+    var wrap = document.createElement('div');
+    wrap.className = 'video-wrap';
+    var playerDiv = document.createElement('div');
+    playerDiv.id = 'yt-player-browse';
+    wrap.appendChild(playerDiv);
+    content.appendChild(wrap);
+
+    var btnVolver = document.createElement('button');
+    btnVolver.className = 'btn btn-secundario';
+    btnVolver.textContent = 'Volver a la lista';
+    btnVolver.addEventListener('click', renderBrowseLista);
+    content.appendChild(btnVolver);
+
+    crearReproductor('yt-player-browse', leccion.youtube_id, null);
   }
 
   // ---------- Arranque ----------
@@ -385,6 +484,9 @@
   document.addEventListener('DOMContentLoaded', function () {
     initConfigScreen();
     initLoginScreen();
+    document.getElementById('btn-browse-volver').addEventListener('click', function () {
+      showScreen('login');
+    });
 
     state.backendUrl = localStorage.getItem(LS_BACKEND_URL);
     if (!state.backendUrl) {

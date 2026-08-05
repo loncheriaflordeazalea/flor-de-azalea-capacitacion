@@ -36,6 +36,12 @@ editas el contenido después:
   opcion_d, correcta`
   - `correcta` es la letra (`A`, `B`, `C` o `D`).
   - Puede haber varias filas (preguntas) para el mismo `lesson_id`.
+  - Si `lesson_id` apunta a una lección `tipo=video`, esas preguntas se
+    muestran como mini-quiz **justo después de que termine el video** (hay
+    que aprobar 100% para desbloquear "Siguiente"). Si una lección de video
+    no tiene preguntas en esta pestaña, "Siguiente" se habilita apenas
+    termina el video, sin quiz. `L7` (tipo `quiz`) sigue siendo la
+    evaluación final independiente, sin video.
 - **Progreso**: la llena el Apps Script vía `doPost` (nombre, rol, lección,
   fecha, resultado del quiz). No la edites manualmente.
 
@@ -45,6 +51,17 @@ editas el contenido después:
 - Cualquier otro rol: ve las lecciones con `rol` vacío **o** igual a su rol,
   en orden. No existe columna "siguiente"; el siguiente paso es la próxima
   fila de esa secuencia ya filtrada y ordenada por `orden`.
+- Las lecciones `tipo=video` sin `youtube_id` (contenido aún no grabado) se
+  **omiten** de la secuencia — no aparecen y no bloquean el avance. En
+  cuanto llenes el `youtube_id` en el Sheet, la lección aparece sola.
+
+### Modo libre (ver un video suelto)
+
+En la pantalla de login hay un botón **"Solo quiero ver un video"** que deja
+elegir y reproducir cualquier video ya disponible sin hacer login ni seguir
+el orden del curso — sin barra de progreso, sin quiz y sin registrar
+progreso. Pensado para que un supervisor o el dueño repase un video puntual
+sin tener que completar todo el flujo de capacitación.
 
 ## 2. Publicar el Apps Script
 
@@ -104,7 +121,7 @@ localStorage.removeItem('fda_backend_url');
 En GitHub: **Settings → Pages → Build and deployment → Source: Deploy from
 a branch → Branch: `main` / `/ (root)` → Save**.
 
-El sitio queda publicado en `https://<usuario>.github.io/<repo>/`.
+El sitio queda publicado en `https://loncheriaflordeazalea.github.io/capacitaciones/`.
 
 ## 5. Progreso de los empleados
 
