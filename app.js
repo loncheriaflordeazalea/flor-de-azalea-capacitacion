@@ -4,7 +4,7 @@
   var LS_BACKEND_URL = 'fda_backend_url';
   var LS_NOMBRE = 'fda_nombre';
   var LS_ROL = 'fda_rol';
-  var LS_COMPLETADAS = 'fda_completadas';
+  var LS_COMPLETADAS_PREFIX = 'fda_completadas_';
 
   var state = {
     backendUrl: null,
@@ -27,16 +27,35 @@
     });
   }
 
+  // El progreso se guarda por empleado (nombre + rol) para que, si varias
+  // personas usan el mismo dispositivo, nadie vea ni continúe el avance
+  // de otro compañero.
+  function completadasKey() {
+    var slug = (state.nombre || '').trim().toLowerCase().replace(/\s+/g, '_');
+    return LS_COMPLETADAS_PREFIX + state.rol + '_' + slug;
+  }
+
   function getCompletadas() {
     try {
-      return JSON.parse(localStorage.getItem(LS_COMPLETADAS) || '[]');
+      return JSON.parse(localStorage.getItem(completadasKey()) || '[]');
     } catch (e) {
       return [];
     }
   }
 
   function saveCompletadas(arr) {
-    localStorage.setItem(LS_COMPLETADAS, JSON.stringify(arr));
+    localStorage.setItem(completadasKey(), JSON.stringify(arr));
+  }
+
+  function volverAlInicio() {
+    localStorage.removeItem(LS_NOMBRE);
+    localStorage.removeItem(LS_ROL);
+    state.nombre = null;
+    state.rol = null;
+    document.getElementById('input-nombre').value = '';
+    document.querySelectorAll('.rol-btn').forEach(function (b) { b.classList.remove('selected'); });
+    document.getElementById('btn-empezar').disabled = true;
+    showScreen('login');
   }
 
   // ---------- Configuración inicial ----------
@@ -487,6 +506,8 @@
     document.getElementById('btn-browse-volver').addEventListener('click', function () {
       showScreen('login');
     });
+    document.getElementById('btn-salir-curso').addEventListener('click', volverAlInicio);
+    document.getElementById('btn-volver-inicio').addEventListener('click', volverAlInicio);
 
     state.backendUrl = localStorage.getItem(LS_BACKEND_URL);
     if (!state.backendUrl) {

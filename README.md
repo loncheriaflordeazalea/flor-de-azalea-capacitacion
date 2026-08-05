@@ -4,6 +4,13 @@ Plataforma de e-learning gratuita para capacitar personal de nuevo ingreso de
 Lonchería Flor de Azalea. Flujo "Siguiente → Siguiente": el empleado no
 avanza hasta terminar el video o aprobar el quiz de la lección actual.
 
+El progreso se guarda en `localStorage` **por empleado** (nombre + rol), así
+que varias personas pueden usar el mismo dispositivo sin ver el avance de
+otra. El botón **"Salir"** (arriba, durante el curso) y **"Volver al
+inicio"** (al terminar) regresan a la pantalla de login sin perder el
+progreso — la siguiente persona entra con su propio nombre y rol, y si el
+mismo empleado vuelve a entrar retoma donde se quedó.
+
 - **Frontend**: HTML/CSS/JS vanilla, sin build step, hosteado en GitHub Pages.
 - **Backend**: Google Apps Script Web App conectado a un Google Sheet (sin
   base de datos externa, sin costo).
